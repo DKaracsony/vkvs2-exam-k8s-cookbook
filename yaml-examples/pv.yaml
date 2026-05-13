@@ -1,0 +1,25 @@
+# PersistentVolume defines real storage.
+# In Docker Desktop / Minikube, hostPath is enough for the exam.
+# Use this together with PersistentVolumeClaim.
+
+apiVersion: v1
+kind: PersistentVolume
+
+metadata:
+  name: exam-app-pv
+
+spec:
+  capacity:
+    # MUST BE equal or larger than PVC request.
+    storage: 1Gi
+
+  accessModes:
+    # MUST MATCH PVC accessModes.
+    - ReadWriteOnce
+
+  persistentVolumeReclaimPolicy: Delete
+
+  hostPath:
+    # CHANGE THIS if you want a different local storage path.
+    # This is where Kubernetes stores files on the node.
+    path: /tmp/exam-app-data

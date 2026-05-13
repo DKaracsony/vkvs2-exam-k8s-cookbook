@@ -1,0 +1,31 @@
+# Service exposes the app outside the cluster.
+# Use NodePort for exam because the PDF asks for app access through localhost:<port>.
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: exam-app-service
+
+  # MUST MATCH Deployment namespace.
+  namespace: exam-david-karacsony
+
+spec:
+  type: NodePort
+
+  selector:
+    # MUST MATCH Deployment template.metadata.labels.app.
+    app: exam-app
+
+  ports:
+    - protocol: TCP
+
+      # Internal service port.
+      port: 80
+
+      # Container port from Deployment.
+      targetPort: 80
+
+      # CHANGE THIS if port is already used.
+      # Common range: 30000-32767.
+      nodePort: 30082

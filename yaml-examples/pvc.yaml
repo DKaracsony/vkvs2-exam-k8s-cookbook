@@ -1,0 +1,21 @@
+# PersistentVolumeClaim asks Kubernetes for storage.
+# Deployment uses this PVC in volumes.claimName.
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+
+metadata:
+  name: exam-app-pvc
+
+  # MUST MATCH the namespace used by Deployment.
+  namespace: exam-david-karacsony
+
+spec:
+  accessModes:
+    # MUST MATCH PV accessModes.
+    - ReadWriteOnce
+
+  resources:
+    requests:
+      # MUST BE equal or smaller than PV capacity.
+      storage: 1Gi

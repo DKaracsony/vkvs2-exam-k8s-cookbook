@@ -1,0 +1,24 @@
+# ConfigMap stores normal app configuration.
+# Use it for app title, paths, log level, mode, etc.
+# Do NOT use it for passwords.
+
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: exam-app-config
+
+  # MUST MATCH the namespace used by Deployment.
+  namespace: exam-david-karacsony
+
+data:
+  # These values become environment variables in the container.
+  # Use only the values your app actually needs.
+
+  APP_TITLE: "Example App"
+
+  LOG_FILE: "/app/logs/app.log"
+
+  DATA_FILE: "/app/data/message.txt"
+
+  CONTENT_DIR: "/app/content"

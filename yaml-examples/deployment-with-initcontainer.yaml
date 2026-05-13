@@ -1,0 +1,96 @@
+# Deployment with InitContainer.
+# Use this when you need to create folders/files before the app starts.
+# Good for tasks like:
+# - prepare uploads folder
+# - create log file
+# - create starter .txt or .md file
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: exam-app
+
+  # MUST MATCH namespace of ConfigMap, Secret and PVC.
+  namespace: exam-david-karacsony
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      # MUST MATCH template.metadata.labels.app
+      app: exam-app
+
+  template:
+    metadata:
+      labels:
+        # MUST MATCH Service selector.
+        app: exam-app
+
+    spec:
+      initContainers:
+        - name: prepare-storage
+
+          # Small image used only for simple shell commands.
+          image: busybox
+
+          # CHANGE THIS based on what your app needs.
+          # Example creates /app/data/message.txt before main app starts.
+          command:
+            [
+              "sh",
+              "-c",
+              "mkdir -p /app/data && echo 'InitContainer created this file.' > /app/data/message.txt && chmod -R 777 /app"
+            ]
+
+          volumeMounts:
+            - name: app-storage
+
+              # Same mounted storage as main app container.
+              mountPath: /app
+
+      containers:
+        - name: exam-app-container
+
+          # CHANGE THIS to your DockerHub image.
+          image: dawekka/exam-app:latest
+
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 80
+
+          envFrom:
+            - configMapRef:
+                # MUST MATCH ConfigMap metadata.name.
+                name: exam-app-config
+
+            # Optional bonus. Remove if you do not use Secret.
+            - secretRef:
+                # MUST MATCH Secret metadata.name.
+                name: exam-app-secret
+
+          volumeMounts:
+            - name: app-storage
+
+              # App writes files/logs here.
+              mountPath: /app
+
+          # Optional bonus.
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+
+          # Optional bonus.
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+
+      volumes:
+        - name: app-storage
+          persistentVolumeClaim:
+            # MUST MATCH PVC metadata.name.
+            claimName: exam-app-pvc

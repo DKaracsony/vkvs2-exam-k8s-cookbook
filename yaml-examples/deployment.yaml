@@ -1,0 +1,75 @@
+# Basic Deployment without InitContainer.
+# Use this when the app does not need file/folder preparation before startup.
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: exam-app
+
+  # MUST MATCH namespace of ConfigMap, Secret and PVC.
+  namespace: exam-david-karacsony
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      # MUST MATCH template.metadata.labels.app
+      app: exam-app
+
+  template:
+    metadata:
+      labels:
+        # MUST MATCH Service selector.
+        app: exam-app
+
+    spec:
+      containers:
+        - name: exam-app-container
+
+          # CHANGE THIS to your DockerHub image.
+          # Same name must be used in docker build and docker push.
+          image: dawekka/exam-app:latest
+
+          # IfNotPresent = use local image if available, otherwise pull.
+          # Always = always pull from DockerHub.
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 80
+
+          # Loads normal config values as environment variables.
+          envFrom:
+            - configMapRef:
+                # MUST MATCH ConfigMap metadata.name.
+                name: exam-app-config
+
+            # Optional bonus. Remove if you do not use Secret.
+            - secretRef:
+                # MUST MATCH Secret metadata.name.
+                name: exam-app-secret
+
+          volumeMounts:
+            - name: app-storage
+
+              # App writes files/logs here.
+              mountPath: /app
+
+          # Bonus: checks if app is ready to receive traffic.
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+
+          # Bonus: checks if app is still alive.
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+
+      volumes:
+        - name: app-storage
+          persistentVolumeClaim:
+            # MUST MATCH PVC metadata.name.
+            claimName: exam-app-pvc

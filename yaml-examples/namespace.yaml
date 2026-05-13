@@ -1,0 +1,10 @@
+# Namespace separates all exam resources into one group.
+# Use this when the task asks for a custom namespace like exam-{your_name}.
+
+apiVersion: v1
+kind: Namespace
+
+metadata:
+  # CHANGE THIS if teacher requires a different namespace name.
+  # Use lowercase letters and hyphens.
+  name: exam-david-karacsony
